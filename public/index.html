@@ -2060,13 +2060,13 @@ function syncCart(){
   document.getElementById('cartBdg').textContent=cnt;
   renderCartS();renderDr();syncTotals();
 }
-function removeI(n){cart.splice(n,1);syncCart();}
-function chQty(n,d){
-  const it=cart[n];
+function removeI(id,sz,col,kids){cart=cart.filter(i=>!(i.id===id&&i.size===sz&&i.color===col&&i.isKids===kids));syncCart();}
+function chQty(id,sz,col,kids,d){
+  const it=cart.find(i=>i.id===id&&i.size===sz&&i.color===col&&i.isKids===kids);
   if(!it)return;
   if(d>0){const _p=(SECARR[it.sec]||[]).find(x=>x.id===it.id);if(_p&&_p.suivi&&cartQtyOf(_p)+d>_p.stock){showToast('⚠️','Stock limité : plus que '+_p.stock);return;}}
   it.qty+=d;
-  if(it.qty<=0){removeI(n);return;}
+  if(it.qty<=0){removeI(id,sz,col,kids);return;}
   syncCart();
 }
 function syncTotals(){
@@ -2088,10 +2088,11 @@ function applyPromo(){
 }
 function ciHTML(forDr=false){
   if(!cart.length)return`<div style="text-align:center;padding:${forDr?'28':'40'}px 0;color:var(--muted)">Panier vide<br><br><button class="btn-p" style="margin-top:8px" onclick="${forDr?'closeDr();':''}show('products')">Voir le menu</button></div>`;
-  return cart.map((i,n)=>{
+  return cart.map(i=>{
     const kids=i.isKids||false;
+    const k=`${i.id},'${i.size||''}','${i.color||''}',${kids}`;
     const mt=[i.cat,i.size?'Formule '+i.size:'',i.color||'',kids?'Kids':''].filter(Boolean).join(' · ');
-    return`<div class="ci"><div class="ci-img">${i.img?`<img src='${i.img}' style='width:100%;height:100%;object-fit:cover'>`:''}</div><div style="flex:1"><div class="ci-nm">${i.name}</div><div class="ci-mt">${mt}</div><div class="qc"><button class="qb" onclick="chQty(${n},-1)">−</button><input class="qn" value="${i.qty}" readonly><button class="qb" onclick="chQty(${n},1)">+</button></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span class="ci-pr">${(i.price*i.qty).toFixed(2).replace('.',',')} €</span><button class="ci-rm" onclick="removeI(${n})">🗑</button></div></div>`;
+    return`<div class="ci"><div class="ci-img">${i.img?`<img src='${i.img}' style='width:100%;height:100%;object-fit:cover'>`:''}</div><div style="flex:1"><div class="ci-nm">${i.name}</div><div class="ci-mt">${mt}</div><div class="qc"><button class="qb" onclick="chQty(${k},-1)">−</button><input class="qn" value="${i.qty}" readonly><button class="qb" onclick="chQty(${k},1)">+</button></div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px"><span class="ci-pr">${(i.price*i.qty).toFixed(2).replace('.',',')} €</span><button class="ci-rm" onclick="removeI(${k})">🗑</button></div></div>`;
   }).join('');
 }
 function renderCartS(){document.getElementById('cartCont').innerHTML=ciHTML();}
